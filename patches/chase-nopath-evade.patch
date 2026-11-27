@@ -1,0 +1,78 @@
+From ed87e92d4b4a4647e8db6b43ae19c2dd04506f85 Mon Sep 17 00:00:00 2001
+From: cursor-agent <agent@robertbriggsgames.local>
+Date: Fri, 27 Nov 2026 22:53:41 +0000
+Subject: [PATCH] Core/Movement: stop first-hit evade when chase path fails in
+ melee
+
+LoA's TC-style ChaseMovementGenerator set SetCannotReachTarget(true) on
+NOPATH/inaccessible; Creature::Update then EnterEvadeMode'd after 5s and
+RegenHealth reset HP. PandaEMU's TargetedMovementGenerator never drove
+that flag, so the same NPCs (e.g. Twilight Landshaper, Ashtail) stayed in
+combat. Only mark unreachable when out of melee, and clear the flag
+instead of evading if the victim is still in melee range.
+---
+ .../game/Entities/Creature/Creature.cpp       |  8 +++++++-
+ .../ChaseMovementGenerator.cpp                | 19 +++++++++++++++----
+ 2 files changed, 23 insertions(+), 4 deletions(-)
+
+diff --git a/src/server/game/Entities/Creature/Creature.cpp b/src/server/game/Entities/Creature/Creature.cpp
+index 7613bb7c..f7b60481 100644
+--- a/src/server/game/Entities/Creature/Creature.cpp
++++ b/src/server/game/Entities/Creature/Creature.cpp
+@@ -825,9 +825,15 @@ void Creature::Update(uint32 diff)
+             {
+                 m_cannotReachTimer += diff;
+                 if (m_cannotReachTimer >= CREATURE_NOPATH_EVADE_TIME)
+-                    if (CreatureAI* ai = AI())
++                {
++                    // Belt-and-suspenders with ChaseMovementGenerator: if we can still hit the victim, clear the
++                    // flag instead of evading (HP reset). PandaEMU never drove SetCannotReachTarget from chase.
++                    if (Unit* victim = GetVictim(); victim && IsWithinMeleeRange(victim))
++                        SetCannotReachTarget(false);
++                    else if (CreatureAI* ai = AI())
+                         ai->EnterEvadeMode(); // TODO missing EVADE_REASON
+                         // ai->EnterEvadeMode(CreatureAI::EVADE_REASON_NO_PATH);
++                }
+             }            
+             break;
+         }
+diff --git a/src/server/game/Movement/MovementGenerators/ChaseMovementGenerator.cpp b/src/server/game/Movement/MovementGenerators/ChaseMovementGenerator.cpp
+index 171165fc..670f458c 100644
+--- a/src/server/game/Movement/MovementGenerators/ChaseMovementGenerator.cpp
++++ b/src/server/game/Movement/MovementGenerators/ChaseMovementGenerator.cpp
+@@ -158,10 +158,24 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
+         if (owner->HasUnitState(UNIT_STATE_CHASE_MOVE) || !PositionOkay(owner, target, minRange, maxRange, angle))
+         {
+             Creature* const cOwner = owner->ToCreature();
++            // PandaEMU's TargetedMovementGenerator never called SetCannotReachTarget(true). LoA's TC-style chase
++            // did on inaccessible / NOPATH, and Creature::Update then EnterEvadeMode'd after 5s — first hit, HP
++            // reset on quest NPCs whenever mmap failed (cage LOS, terrain). Only mark unreachable when we also
++            // cannot melee the target; otherwise keep fighting in place.
++            auto setCannotReachIfOutOfMelee = [&](bool unreachable)
++            {
++                if (!cOwner)
++                    return;
++                if (unreachable && !owner->IsWithinMeleeRange(target))
++                    cOwner->SetCannotReachTarget(true);
++                else
++                    cOwner->SetCannotReachTarget(false);
++            };
++
+             // can we get to the target?
+             if (cOwner && !target->isInAccessiblePlaceFor(cOwner))
+             {
+-                cOwner->SetCannotReachTarget(true);
++                setCannotReachIfOutOfMelee(true);
+                 cOwner->StopMoving();
+                 _path = nullptr;
+                 return true;
+@@ -193,8 +207,7 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
+             bool success = _path->CalculatePath(x, y, z, owner->CanFly());
+             if (!success || (_path->GetPathType() & (PATHFIND_NOPATH /* | PATHFIND_INCOMPLETE*/)))
+             {
+-                if (cOwner)
+-                    cOwner->SetCannotReachTarget(true);
++                setCannotReachIfOutOfMelee(true);
+                 owner->StopMoving();
+                 return true;
+             }
