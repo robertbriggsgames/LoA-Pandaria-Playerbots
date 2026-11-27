@@ -1,0 +1,23 @@
+name: Apply chase nopath evade patch
+on:
+  workflow_dispatch:
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cursor/chase-nopath-evade-41ad
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Apply patch
+        run: git apply patches/chase-nopath-evade.patch
+      - name: Commit and push
+        run: |
+          git config user.name "cursor-agent"
+          git config user.email "cursor-agent@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo 'nothing to commit' && exit 0
+          git commit -m "Core/Movement: stop first-hit evade when chase path fails in melee"
+          git push
