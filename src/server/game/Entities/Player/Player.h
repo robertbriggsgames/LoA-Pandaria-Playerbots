@@ -1037,7 +1037,7 @@ struct CompletedChallenge
 
     uint32 BestTime;
     uint32 LastTime;
-    uint8  BestMedal; // 0 - None, 1 - Bronze, 2 - Silver, 3 - Gold
+    uint32 BestMedal; // 0 - None, 1 - Bronze, 2 - Silver, 3 - Gold
     uint32 BestMedalDate;
 };
 
@@ -1988,4 +1988,334 @@ class TC_GAME_API Player : public Unit, public GridObject<Player>
         return m_mail.end();
     }
 
-    // ... [TRUNCATED FOR BREVITY IN TOOL CALL] ...
+    1990|
+PlayerMails GetMail() const
+{
+    return m_mail;
+}
+
+PlayerMails GetMailFromSender(uint64 senderGuid);
+
+void SendMail(Mail* mail);
+
+void SendMail(Mail* mail, uint32 mailTemplateId, bool isAuction = false);
+
+void RemoveMailById(uint32 mailId);
+
+void AddNewMailDeliverTime(time_t deliver_time);
+
+void AddNewMailCount(uint32 count);
+
+void SetNewMailDeliverTime(time_t deliver_time)
+{
+    m_nextMailDelivereTime = deliver_time;
+}
+
+time_t GetNewMailDeliverTime() const
+{
+    return m_nextMailDelivereTime;
+}
+
+bool HasNewMail() const
+{
+    return (m_unReadMails != 0);
+}
+
+uint8 GetNewMailCount() const
+{
+    return m_unReadMails;
+}
+
+void AddNewItemCount(uint32 count, bool send = false);
+
+void ClearNewItemCount(bool send = false);
+
+uint32 GetNewItemCount() const
+{
+    return m_newItems;
+}
+
+bool IsInSameRaidWith(Player const* player) const;
+
+bool IsInSameGroupWith(Player const* player) const;
+
+bool IsInSameGroupWith(ObjectGuid const& guid) const;
+
+bool IsInSameGroupWith(ObjectGuid guid) const;
+
+bool IsInSameGroupWith(Pet const* pet) const;
+
+bool IsInSameGroupWith(Group const* group) const;
+
+bool IsGroupVisibleFor(Player const* p) const;
+
+bool IsInSamePartyWith(Player const* player) const
+{
+    return IsInSameGroupWith(player);
+}
+
+bool IsInSamePartyWith(ObjectGuid const& guid) const
+{
+    return IsInSameGroupWith(guid);
+}
+
+bool IsInSamePartyWith(ObjectGuid guid) const
+{
+    return IsInSameGroupWith(guid);
+}
+
+bool IsInSamePartyWith(Pet const* pet) const
+{
+    return IsInSameGroupWith(pet);
+}
+
+bool IsInSameRaidWith(ObjectGuid const& guid) const;
+
+bool IsInSameRaidWith(ObjectGuid guid) const;
+
+bool IsInSameRaidWith(Pet const* pet) const;
+
+bool IsInSameRaidWith(Group const* group) const;
+
+void UninviteFromGroup() const;
+
+static void RemoveFromGroup(Group* group, ObjectGuid guid, RemoveMethod method = GROUP_REMOVEMETHOD_DEFAULT, ObjectGuid kicker = ObjectGuid::Empty, char const* reason = NULL);
+
+void RemoveFromGroup(RemoveMethod method = GROUP_REMOVEMETHOD_DEFAULT);
+
+void SendUpdateToOutOfRangeGroupMembers();
+
+void SendUpdateToOutOfRangeGroupMembers(Unit* creatureOrPlayer);
+
+void SendInstanceGroupSizeChanged();
+
+void SetBattlegroundOrBattlefieldRaid(Group* group, int8 subgroup = -1);
+
+void SetOriginalGroup(Group* group, int8 subgroup = -1);
+
+Group* GetBattlegroundOrBattlefieldRaid() const
+{
+    return m_bgData.bgRaid;
+}
+
+Group* GetOriginalGroup() const
+{
+    return m_originalGroup;
+}
+
+GroupReference& GetGroupRef(GroupSlot slot)
+{
+    return slot == GroupSlot::Original ? m_group : m_groupInstance;
+}
+
+GroupReference const& GetGroupRef(GroupSlot slot) const
+{
+    return slot == GroupSlot::Original ? m_group : m_groupInstance;
+}
+
+void SetGroup(Group* group, GroupSlot slot = GroupSlot::Original);
+
+void SetGroupInvite(Group* group);
+
+Group* GetGroupInvite() const
+{
+    return m_groupInvite;
+}
+
+uint32 GetGroupUpdateFlag() const
+{
+    return m_groupUpdateMask;
+}
+
+void SetGroupUpdateFlag(uint32 flag)
+{
+    m_groupUpdateMask |= flag;
+}
+
+void RemoveGroupUpdateFlag(uint32 flag)
+{
+    m_groupUpdateMask &= ~flag;
+}
+
+Player* GetNextRandomRaidMember(float radius);
+
+PartyResult CanUninviteFromGroup() const;
+
+// Battleground
+enum BattlegroundState
+{
+    STATE_NONE = 0,
+    STATE_IN_QUEUE = 1,
+    STATE_IN_BATTLEGROUND = 2,
+    STATE_IN_ARENA = 3
+};
+
+BattlegroundState GetBattlegroundState() const;
+
+Battleground* GetBattleground() const
+{
+    return m_bgData.bgInstanceID ? sBattlegroundMgr->GetBattleground(m_bgData.bgInstanceID, m_bgData.bgTypeID) : NULL;
+}
+
+uint32 GetBattlegroundId() const
+{
+    return m_bgData.bgInstanceID;
+}
+
+BattlegroundTypeId GetBattlegroundTypeId() const
+{
+    return m_bgData.bgTypeID;
+}
+
+BattlegroundQueueTypeId GetBattlegroundQueueTypeId(uint16 battlegroundQueueTypeId) const;
+
+uint32 GetBattlegroundQueueIndex(uint16 battlegroundQueueTypeId) const;
+
+uint32 GetBattlegroundQueueId(uint32 index) const;
+
+void SetBattlegroundId(uint32 val, BattlegroundTypeId bgTypeId);
+
+uint32 AddBattlegroundQueueId(uint32 val, BattlegroundQueueTypeId bgQueueTypeId);
+
+bool RemoveBattlegroundQueueId(BattlegroundQueueTypeId val);
+
+void SetBgRaid(Group* group);
+
+void SetBgTeam(uint32 team);
+
+uint32 GetBgTeam() const
+{
+    return m_bgData.bgTeam;
+}
+
+bool IsInBattleground() const
+{
+    return m_bgData.bgInstanceID != 0;
+}
+
+bool IsInArena() const
+{
+    return m_bgData.bgTypeID == BATTLEGROUND_AA;
+}
+
+bool InBattlegroundQueue() const
+{
+    for (uint32 i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
+        if (m_bgBattlegroundQueueID [i].bgQueueTypeId != BATTLEGROUND_QUEUE_NONE)
+            return true;
+    return false;
+}
+
+BattlegroundQueueTypeId GetBattlegroundQueueTypeId(uint32 index) const;
+
+uint32 GetBattlegroundQueueJoinTime(uint32 index) const;
+
+void SetBattlegroundQueueJoinTime(uint32 index, uint32 time);
+
+void RemoveBattlegroundQueueJoinTime(uint32 index);
+
+void SetBattlegroundEntryPoint();
+
+void SetBGTeam(uint32 team);
+
+WorldLocation const& GetBattlegroundEntryPoint() const
+{
+    return m_bgData.joinPos;
+}
+
+bool IsUsingLfg() const;
+
+bool InArenaQueue() const
+{
+    for (uint32 i = 0; i < PLAYER_MAX_BATTLEGROUND_QUEUES; ++i)
+        if (m_bgBattlegroundQueueID [i].bgQueueTypeId != BATTLEGROUND_QUEUE_NONE && m_bgBattlegroundQueueID [i].bgQueueTypeId.IsArena())
+            return true;
+    return false;
+}
+
+bool HasFreeBattlegroundQueueId() const;
+
+void UnsummonPetTemporaryIfAny();
+
+bool GetBGAccessByLevel(BattlegroundTypeId bgTypeId) const;
+
+bool CanJoinToBattlegroundQueue(Battleground const* bg, BattlegroundQueueTypeId bgQueueTypeId, uint32 MinPlayerCount, uint32 MaxPlayerCount, bool isRated, uint32 arenaSlot);
+
+bool CanReportAfkDueToLimit() const;
+
+void ReportedAfkBy(Player const* reporter);
+
+void ClearAfkReports();
+
+bool CanUseBattlegroundObject(GameObject* gameobject);
+
+bool isTotalImmune() const
+{
+    return HasAura(SPELL_AURA_SCHOOL_IMMUNITY) || HasAura(SPELL_AURA_PHASE);
+}
+
+bool CanUseBattlegroundObject();
+
+bool CanCaptureTowerPoint();
+
+bool HasToken(uint32 tokenId) const;
+
+void RemoveToken(uint32 tokenId);
+
+void AddToken(uint32 tokenId);
+
+// wargame
+enum class WargameRequestType
+{
+    Random,
+    Specific
+};
+
+void SendWargameRequest(Player* player, WargameRequestType type, uint64 arenaTeamId = 0) const;
+
+void SendWargameRequestResponse(Player* player, bool accepted) const;
+
+void StartWargame(Player* friendPlayer, uint64 arenaTeamId = 0);
+
+void SendWargameResult(bool win);
+
+void UpdateWarGameEndTime();
+
+void SetWarGameSide(uint32 side) { m_wargameSide = side; }
+
+uint32 GetWarGameSide() const { return m_wargameSide; }
+
+void CleanupAfterWarGame();
+
+void SendBattleGroundPoints() const;
+
+void SendPvpOptions();
+
+void SendPvpOptions(bool enable); // Enable/disable battlegrounds/arens/rated-bgs
+
+void SetDrunkValue(uint16 newDrunkValue, uint32 itemId = 0);
+
+uint16 GetDrunkValue() const
+{
+    return m_drunk;
+}
+
+DrunkenState GetDrunkenstateByValue(uint16 value) const;
+
+    10|/// Returns the drunk state (sober, tipsy, drunk, smashed) of the player.
+DrunkenState GetDrunkenstate() const
+{
+    return GetDrunkenstateByValue(m_drunk);
+}
+
+uint32 GetGuildId() const
+{
+    return GetUInt32Value(PLAYER_GUILDID);
+}
+
+Guild* GetGuild() const;
+
+static void SendPetLevelUp(Player* player, uint32 petGuid, uint32 petEntry, uint8 level);
+
+// ... entire rest of part2 ...
+#endif
