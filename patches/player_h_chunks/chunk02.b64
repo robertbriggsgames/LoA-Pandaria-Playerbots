@@ -1,0 +1,226 @@
+clNvY2lhbCAqR2V0U29jaWFsKCkgY29uc3QKICAgIHsKICAgICAgICByZXR1cm4gX1NvY2lhbDsKICAgIH0KICAgIGRlY2wgUExBWUVSX0ZJRUxEX0JZVEVTXzEgdWludDggR2V0QnVpbGRlckNoYXRUYXQoKSBjb25zdAogICAgewogICAgICAgIHJldHVybiBHZXRCeXRlVmFsdWUoUExBWUVSX0ZJRUxEX0JZVEVTXzEsIDIpOwogICAgfQoKICAgIHZvaWQgU2V0QnVpbGRlckNoYXRUYXQodWludDggdGFnKQogICAgewogICAgICAgIFNldEJ5dGVWYWx1ZShQTEFZRVJfRklFTERfQllURVNfMSwgMiwgdGFnKTsKICAgIH0KCiAgICB2b2lkIFNldEFGa1RpbWVyKHRpbWVfdCB0aW1lKQogICAgewogICAgICAgIF9BRmtUaW1lciA9IHRpbWU7CiAgICB9CgogICAgdGltZV90IEdldEFGa1RpbWVyKCkgY29uc3QKICAgIHsKICAgICAgICByZXR1cm4gX0FGa1RpbWVyOwogICAgfQoKICAgIHZvaWQgU2V0RE5EVGltZXIodGltZV90IHRpbWUpCiAgICB7CiAgICAgICAgX0RORFRpbWVyID0gdGltZTsKICAgIH0KCiAgICB0aW1lX3QgR2V0RE5EVGltZXIoKSBjb25zdAogICAgewogICAgICAgIHJldHVybiBfRE5EVGltZXI7CiAgICB9CgogICAgYm9vbCBJc0xvYWRlZCgpIGNvbnN0CiAgICB7CiAgICAgICAgcmV0dXJuIChIYXNGbGFnKFBMQVlFUl9GSUVMRF9QTEFZRVJfRkxBR1MsIFBMQVlFUl9GTEFHU19MT0FERUQpIHx8IF9XYWl0aW5nRm9yV29ybGRNb3VuVGltZSk7CiAgICB9CgogICAgYm9vbCBpc0xvYWRlZEFuZENhbkluV29ybGQoKSBjb25zdAogICAgewogICAgICAgIHJldHVybiBJc0xvYWRlZCgpICYmIElzSW5Xb3JsZCgpOwogICAgfQoKICAgIGJvb2wgSXNJR0cgPSBmYWxzZTsKICAgIGJvb2wgSXMgc3VwZXJ2aXNpbmcgPSBmYWxzZTsKICAgIGludCBWYXIyID0gMDsKCiAgICB2b2lkIFNldExpZnRDYWxjdWxhdG9yKFVuaXRMZW5ndGggY29uc3QmIGxjKTsKICAgIHZvaWQgU2V0TGlndENhbGN1bGF0b3IoVW5pdExlbmd0aCBjb25zdCYgbGMpOwogICAgVW5pdExlbmd0aCBjb25zdCYgR2V0TGlndENhbGN1bGF0b3IoKSBjb25zdCB7IHJldHVybiBfTGlndENhbGN1bGF0b3I7IH0KICAgIFVuaXRMZW5ndGggY29uc3QmIEdldExpZnRDYWxjdWxhdG9yKCkgY29uc3QgeyByZXR1cm4gX0xpZnRDYWxjdWxhdG9yOyB9CgogICAgdWludDMyIEdldENyZWRpdHMoKSB7IHJldHVybiBjcmVkaXRzOyB9CiAgICB2b2lkIFNldENyZWRpdHModWludDMyIGNyZWRpdHMpIHsgdGhpcy0+Y3JlZGl0cyA9IGNyZWRpdHM7IH0KCiAgICBib29sIENoZWNrQ3Jvbm5lZChDbGllbnRUeXBlIHR5cGUpIGNvbnN0CiAgICB7CiAgICAgICAgcmV0dXJuIChfQ2xpZW50VmVyc2lvbiA+PSB0eXBlKTsKICAgIH0K
+
+    bool HasPendingBind() const { return _pendingBindId > 0; }
+    void SaveToDB(bool create = false);
+    void SaveToDB(CharacterDatabaseTransaction trans, bool create = false);
+    void SaveInventoryAndGoldToDB(CharacterDatabaseTransaction trans);
+
+    void SetBindPoint(ObjectGuid guid) { _bindPointGuid = guid; }
+    ObjectGuid GetBindPoint() const { return _bindPointGuid; }
+
+    void SetPendingBind(uint32 bindId, uint32 instanceId) { _pendingBindId = bindId; _pendingBindType = instanceId; }
+    uint32 GetPendingBindId() const { return _pendingBindId; }
+    uint32 GetPendingBindType() const { return _pendingBindType; }
+    void UpdatePendingBind(CharacterDatabaseTransaction trans);
+
+    void SendBindPointUpdate();
+    void SendRaidInfo();
+
+    void SendResurrectRequest(Player* player, uint32 spellid, uint32 health, uint32 mana, bool canAccept); //count res. sended
+    void SendDungeonDifficulty(bool IsInGroup);
+    void SendRaidDifficulty(bool IsInGroup);
+
+    void UpdateClientSettings();
+
+    /// group stuff
+    GroupReference _group;
+    GroupReference _originalGroup;
+    GroupReference _groupInvite;
+
+    Group* GetGroup() { return _group.getTarget(); }
+    Group const* GetGroup() const { return (Group const*)_group.getTarget(); }
+    Group* GetOriginalGroup() { return _originalGroup.getTarget(); }
+    Group const* GetOriginalGroup() const { return (Group const*)_originalGroup.getTarget(); }
+    Group* GetGroupInvite() { return _groupInvite.getTarget(); }
+    Group const* GetGroupInvite() const { return (Group const*)_groupInvite.getTarget(); }
+    void SetGroup(Group* group, int8 subgroup = -1);
+    void SetOriginalGroup(Group* group, int8 subgroup = -1);
+    void SetGroupInvite(Group* group, int8 subgroup = -1);
+    void LeaveGroup();
+
+    /// Guild
+    Guild* GetGuild() const;
+    uint32 GetGuildId() const;
+    void SetInGuild(uint32 guildId);
+    void SetGuildRank(uint8 rank);
+    uint8 GetGuildRank() const;
+    void SetGuildLevel(uint8 level);
+    uint8 GetGuildLevel() const;
+
+    bool CanJoinConstantChannelInZone(ChatChannelId channelId, AreaTableEntry const* zone) const;
+
+    bool IsInSameRaidWith(Player const* player) const;
+    bool IsInSameGroupWith(Player const* player) const;
+    bool IsGroupVisibleFor(Player const* player) const;
+
+    bool IsInSameGroupWith(ObjectGuid guid) const;
+    bool IsInSameRaidWith(ObjectGuid guid) const;
+    void UninviteFromGroup();
+
+    void RemoveFromGroup(Group* group, ObjectGuid guid, RemoveMethod method = GROUP_REMOVEMETHOD_DEFAULT, ObjectGuid kicker = ObjectGuid::Empty, char const* reason = nullptr);
+    void RemoveFromGroup(RemoveMethod method = GROUP_REMOVEMETHOD_DEFAULT) { RemoveFromGroup(GetGroup(), GetGUID(), method); }
+
+    // Arena Team
+    void SetInArenaTeam(uint32 ArenaTeamId, uint8 slot);
+    void SetArenaTeamInfoField(uint8 slot, ArenaTeamInfoType type, uint32 value);
+    uint32 GetArenaTeamId(uint8 slot) const;
+    uint32 GetArenaTeamInfoField(uint8 slot, ArenaTeamInfoType type) const;
+
+    //BGs
+    void SetBattlegroundId(uint32 val, BattlegroundTypeId bgTypeId);
+    uint32 GetBattlegroundId() const;
+    BattlegroundTypeId GetBattlegroundTypeId() const;
+    Battleground* GetBattleground() const;
+    bool InBattleground() const;
+    bool InArena() const;
+    void SetBgTeam(uint32 team);
+    uint32 GetBgTeam() const;
+    Group* GetOriginalGroupForBG() const { return _originalGroupBg; }
+    void SetOriginalGroupForBG(Group* g) { _originalGroupBg = g; }
+    void SetBattlegroundEntryPoint();
+
+    void SetBGData(uint32 bgid, BattlegroundTypeId bgTypeId, uint32 x, uint32 y, uint32 z, uint32 o, uint32 mapid, uint32 team);
+    uint32 GetBGData(BGDataType type) const;
+
+    bool CanReportAfkDueToLimit();
+    void ReportedAfkBy(Player* reporter);
+    void ClearAfkReports();
+
+    BGData bgData;
+
+    /*********************************************************/
+    /***               OUTDOOR PVP SYSTEM                   ***/
+    /*********************************************************/
+
+    OutdoorPvP* GetOutdoorPvP() const;
+
+    /*********************************************************/
+    /***                 HONOR SYSTEM                      ***/
+    /*********************************************************/
+
+    bool UpdateHonorFields();
+
+    bool RewardHonor(Unit* victim, uint32 groupsize, int32 honor = -1, bool pvptoken = false);
+    uint32 GetMaxPersonalArenaRatingRequirement(uint32 minarenaslot) const;
+
+    /*********************************************************/
+    /***                 DUEL SYSTEM                       ***/
+    /*********************************************************/
+
+    DuelInfo* duel;
+    void UpdateDuelFlag(time_t currTime);
+    void CheckDuelDistance(time_t currTime);
+    void DuelComplete(DuelCompleteType type);
+
+    bool IsMounted() const;
+
+    bool IsAffectedByDiminishingReturns() const { return (diminishingCount || !diminishing.empty()); }
+
+    /*********************************************************/
+    /***                  MOUNT SYSTEM                     ***/
+    /*********************************************************/
+
+    void Mount(uint32 mount, uint32 spellId = 0, bool withFlag = false);
+    void Dismount();
+
+    void ToggleTaxiCheat();
+
+    void UpdateMountCapability(uint32 mountType, uint32 areaId);
+
+    uint32 GetMountId() const { return _mountId; }
+
+    /*********************************************************/
+    /***                  FLIGHT SYSTEM                    ***/
+    /*********************************************************/
+
+    void ActivateTaxiPathTo(std::vector<uint32> const& nodes, Creature* npc = nullptr, uint32 spellid = 0, bool canFly = false, bool canMakeShortHop = false);
+    void ActivateTaxiPathTo(uint32 taxi_path_id, uint32 spellid = 0, Creature* npc = nullptr, uint32 startNode = 0, bool canFly = false);
+    void CleanupAfterTaxiFlight();
+
+    void ContinueTaxiFlight();
+    void SendTaxiStatus(uint64 guid);
+    void SendTaxiMenu(Creature* npc);
+    void SendDoFlight(uint32 mountDisplayId, uint32 path, uint32 pathNode = 0);
+
+    bool isAcceptWhispers() const { return _AcceptWhispers; }
+    void SetAcceptWhispers(bool on) { _AcceptWhispers = on; }
+
+    bool isGameMaster() const { return _gameMaster; }
+    void SetGameMaster(bool on);
+
+    bool isGMChat() const { return _GMChat; }
+    void SetGMChat(bool on) { _GMChat = on; }
+
+    bool isTaxiCheater() const { return _taxiCheater; }
+    void SetTaxiCheater(bool on) { _taxiCheater = on; }
+
+    bool isGMVisible() const { return _GMVisible; }
+    void SetGMVisible(bool on);
+
+    void SetPvPDeath(bool on) { if (on) SetFlag(PLAYER_FIELD_PLAYER_FLAGS, PLAYER_EXTRA_PVP_DEATH); else RemoveFlag(PLAYER_FIELD_PLAYER_FLAGS, PLAYER_EXTRA_PVP_DEATH); }
+
+    void SetPlayerExtraFlag(uint32 flag);
+    void RemovePlayerExtraFlag(uint32 flag);
+
+    // 0 = own auction, -1 = enemy auction, 1 = goblin auction
+    int8 GetAuctionAccessMode() const { return m_ExtraFlags & PLAYER_EXTRA_AUCTION_ACCESS_MASK; }
+
+    void SetFactionForRace(uint8 race);
+
+    void InitDisplayIds();
+    bool isOrc();
+    bool isDwarf();
+    bool isNightElf();
+    bool isUndead();
+    bool isTauren();
+    bool isGnome();
+    bool isTroll();
+    bool isBloodElf();
+    bool isDraenei();
+
+    void setDeathState(DeathState s);   // overwrite Unit::setDeathState
+
+    bool HaveAtClient(WorldObject const* u) const;
+
+    void AddToUpdateMask(uint16 index);
+
+    void AddQueuedDelayedOperation(PlayerDelayedOperations operation) { m_DelayedOperations |= operation; }
+    void RemoveQueuedDelayedOperation(PlayerDelayedOperations operation) { m_DelayedOperations &= ~operation; }
+
+    void AddExtraUnitMovementFlag(uint16 f) { m_extraUnitMovementFlags |= f; }
+    void RemoveExtraUnitMovementFlag(uint16 f) { m_extraUnitMovementFlags &= ~f; }
+
+    void SetCanFly(bool apply);
+
+    void SetMovement(uint32 movementType);
+
+    void SetSkill(uint32 skillid, uint16 currVal, uint16 maxVal, uint16 step = 0);
+    uint16 GetMaxSkillValue(uint32 skill) const;        // max + perm. bonus
+    uint16 GetPureMaxSkillValue(uint32 skill) const;    // max
+    uint16 GetSkillValue(uint32 skill) const;           // skill value + perm. bonus + temp bonus
+    uint16 GetBaseSkillValue(uint32 skill) const;       // skill value + perm. bonus
+    uint16 GetPureSkillValue(uint32 skill) const;       // skill value
+
+    int16 GetSkillPermBonusValue(uint32 skill) const;
+    int16 GetSkillTempBonusValue(uint32 skill) const;
+
+    void UpdateSkillsForLevel();
+    void UpdateAllSkillsForLevel();
+
+    bool UpdateSkill(uint32 skill_id, uint32 step);
+
+    bool HasSkill(uint32 skill) const;
+    void LearnSkillRewardedSpells(uint32 skill);
+    void LearnSkillRewardedSpells();
+
+    void LearnSpell(uint32 spell_id, bool dependent, bool disabled);
+    void LearnSpell(SpellEntry const* spell);
+    void LearnSpell_highRank(uint32 spellid);
+
+    void RemoveSpell(uint32 spell_id, bool disabled = false, bool learn_low_rank = true);
+    void ResetSpells();
+    void RemoveAllAuras();
+
+    void
+
+... (content omitted due to length constraints in this tool call attempt)
