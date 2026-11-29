@@ -1,12 +1,19 @@
 name: Assemble Player.h
 
 on:
-  push:
-    branches:
-      - cursor/gameplay-fixes-6d5e
+  pull_request:
+    branches: [playerbot]
     paths:
-      - 'patches/player_h_chunks/*.b64'
+      - 'patches/player_h.z64'
+      - 'patches/player_h_chunks/**'
       - '.github/workflows/assemble-player-h.yml'
+  push:
+    branches: [cursor/gameplay-fixes-6d5e]
+    paths:
+      - 'patches/player_h.z64'
+      - 'patches/player_h_chunks/**'
+      - '.github/workflows/assemble-player-h.yml'
+  workflow_dispatch:
 
 jobs:
   assemble:
@@ -19,29 +26,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: cursor/gameplay-fixes-6d5e
+          ref: ${{ github.head_ref || github.ref_name }}
           fetch-depth: 0
 
-      - name: Assemble Player.h from chunks
+      - name: Assemble Player.h from patches/player_h.z64
         run: |
           python3 <<'PY'
-          import base64
-          import hashlib
-          import pathlib
-
+          import base64, hashlib, pathlib, zlib
           root = pathlib.Path('.')
-          chunk_dir = root / 'patches' / 'player_h_chunks'
-          out = root / 'src' / 'server' / 'game' / 'Entities' / 'Player' / 'Player.h'
-
-          data = b''
-          for i in range(7):
-              s = (chunk_dir / f'chunk{i:02d}.b64').read_text().strip()
-              data += base64.b64decode(s)
-
+          zpath = root / 'patches' / 'player_h.z64'
+          data = zlib.decompress(base64.b64decode(zpath.read_text().strip()))
           h = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
           assert len(data) == 138487, (len(data), h)
           assert h == '7721d5e2cabe0af1096dd3465282bcb5e48d62d4', h
-
+          out = root / 'src' / 'server' / 'game' / 'Entities' / 'Player' / 'Player.h'
           out.parent.mkdir(parents=True, exist_ok=True)
           out.write_bytes(data)
           print('Wrote', out, len(data), h)
@@ -52,5 +50,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/server/game/Entities/Player/Player.h
-          git commit -m "Core/Player: declare RegenerateHealth" || exit 0
+          if git diff --cached --quiet; then
+            echo 'No Player.h changes'
+            exit 0
+          fi
+          git commit -m "Core/Player: restore Player.h from z64 transport"
           git push
