@@ -475,11 +475,11 @@ enum class RuneState
 
 struct RuneInfo
 {
-    uint8 BaseRune = 0;
-    uint8 CurrentRune = 0;
-    uint32 Readiness = RUNE_READINESS_FULL;
-    RuneState State = RuneState::Ready;
-    uint32 SpellId = 0;
+    uint8 BaseRune = 0,
+    uint8 CurrentRune = 0,
+    uint32 Readiness = RUNE_READINESS_FULL,
+    RuneState State = RuneState::Ready,
+    uint32 SpellId = 0,
     bool Permanently = false;
 };
 
@@ -535,45 +535,43 @@ enum PlayerFlags
     PLAYER_FLAGS_GHOST = 0x00000010,
     PLAYER_FLAGS_RESTING = 0x00000020,
     PLAYER_FLAGS_UNK6 = 0x00000040,
-    PLAYER_FLAGS_UNK7 = 0x00000080,       // pre-3.0.3 PLAYER_FLAGS_FFA_PVP flag for FFA PVP state
-    PLAYER_FLAGS_CONTESTED_PVP = 0x00000100,       // Player has been involved in a PvP combat and will be attacked by contested guards
+    PLAYER_FLAGS_UNK7 = 0x00000080,
+    PLAYER_FLAGS_CONTESTED_PVP = 0x00000100,
     PLAYER_FLAGS_IN_PVP = 0x00000200,
     PLAYER_FLAGS_HIDE_HELM = 0x00000400,
     PLAYER_FLAGS_HIDE_CLOAK = 0x00000800,
-    PLAYER_FLAGS_PLAYED_LONG_TIME = 0x00001000,       // played long time
-    PLAYER_FLAGS_PLAYED_TOO_LONG = 0x00002000,       // played too long time
+    PLAYER_FLAGS_PLAYED_LONG_TIME = 0x00001000,
+    PLAYER_FLAGS_PLAYED_TOO_LONG = 0x00002000,
     PLAYER_FLAGS_IS_OUT_OF_BOUNDS = 0x00004000,
-    PLAYER_FLAGS_DEVELOPER = 0x00008000,       // <Dev> prefix for something?
-    PLAYER_FLAGS_UNK16 = 0x00010000,       // pre-3.0.3 PLAYER_FLAGS_SANCTUARY flag for player entered sanctuary
-    PLAYER_FLAGS_TAXI_BENCHMARK = 0x00020000,       // taxi benchmark mode (on/off) (2.0.1)
-    PLAYER_FLAGS_PVP_TIMER = 0x00040000,       // 3.0.2, pvp timer active (after you disable pvp manually)
+    PLAYER_FLAGS_DEVELOPER = 0x00008000,
+    PLAYER_FLAGS_UNK16 = 0x00010000,
+    PLAYER_FLAGS_TAXI_BENCHMARK = 0x00020000,
+    PLAYER_FLAGS_PVP_TIMER = 0x00040000,
     PLAYER_FLAGS_UBER = 0x00080000,
     PLAYER_FLAGS_UNK20 = 0x00100000,
     PLAYER_FLAGS_UNK21 = 0x00200000,
     PLAYER_FLAGS_COMMENTATOR2 = 0x00400000,
-    PLAYER_FLAGS_ALLOW_ONLY_ABILITY = 0x00800000,       // used by bladestorm and killing spree, allowed only spells with SPELL_ATTR0_REQ_AMMO, SPELL_EFFECT_ATTACK, checked only for active player
+    PLAYER_FLAGS_ALLOW_ONLY_ABILITY = 0x00800000,
     PLAYER_FLAGS_BATTLE_PET_ENABLED = 0x01000000,
     PLAYER_FLAGS_NO_XP_GAIN = 0x02000000,
     PLAYER_FLAGS_UNK26 = 0x04000000,
-    PLAYER_FLAGS_AUTO_DECLINE_GUILD = 0x08000000,       // Automatically declines guild invites
-    PLAYER_FLAGS_GUILD_LEVEL_ENABLED = 0x10000000,       // Lua_GetGuildLevelEnabled() - enables guild leveling related UI
-    PLAYER_FLAGS_VOID_UNLOCKED = 0x20000000,       // void storage
+    PLAYER_FLAGS_AUTO_DECLINE_GUILD = 0x08000000,
+    PLAYER_FLAGS_GUILD_LEVEL_ENABLED = 0x10000000,
+    PLAYER_FLAGS_VOID_UNLOCKED = 0x20000000,
     PLAYER_FLAGS_UNK30 = 0x40000000,
     PLAYER_FLAGS_UNK31 = 0x80000000
 };
 
 #define KNOWN_TITLES_SIZE   4
-#define MAX_TITLE_INDEX     (KNOWN_TITLES_SIZE * 64)        // 4 uint64 fields
+#define MAX_TITLE_INDEX     (KNOWN_TITLES_SIZE * 64)
 
-// used in PLAYER_FIELD_BYTES values
 enum PlayerFieldByteFlags
 {
     PLAYER_FIELD_BYTE_TRACK_STEALTHED = 0x00000002,
-    PLAYER_FIELD_BYTE_RELEASE_TIMER = 0x00000008,       // Display time till auto release spirit
-    PLAYER_FIELD_BYTE_NO_RELEASE_WINDOW = 0x00000010        // Display no "release spirit" window at all
+    PLAYER_FIELD_BYTE_RELEASE_TIMER = 0x00000008,
+    PLAYER_FIELD_BYTE_NO_RELEASE_WINDOW = 0x00000010
 };
 
-// used in UNIT_FIELD_BYTES_2 values
 enum PlayerFieldByte2Flags
 {
     PLAYER_FIELD_BYTE2_NONE = 0x00,
@@ -590,21 +588,17 @@ enum MirrorTimerType
 #define MAX_TIMERS      3
 #define DISABLED_MIRROR_TIMER   -1
 
-// 2^n values
 enum PlayerExtraFlags
 {
-    // gm abilities
     PLAYER_EXTRA_GM_ON = 0x0001,
     PLAYER_EXTRA_ACCEPT_WHISPERS = 0x0004,
     PLAYER_EXTRA_TAXICHEAT = 0x0008,
     PLAYER_EXTRA_GM_INVISIBLE = 0x0010,
-    PLAYER_EXTRA_GM_CHAT = 0x0020,               // Show GM badge in chat messages
+    PLAYER_EXTRA_GM_CHAT = 0x0020,
 
-    // other states
-    PLAYER_EXTRA_PVP_DEATH = 0x0100                // store PvP death status until corpse creating.
+    PLAYER_EXTRA_PVP_DEATH = 0x0100
 };
 
-// 2^n values
 enum AtLoginFlags
 {
     AT_LOGIN_NONE               = 0x00,
@@ -625,10 +619,8 @@ typedef std::map<uint32, QuestStatusData> QuestStatusMap;
 typedef std::map<uint32, uint32> QuestObjectiveStatusMap;
 typedef std::set<uint32> RewardedQuestSet;
 
-//               quest,  keep
 typedef std::map<uint32, bool> QuestStatusSaveMap;
 
-// Size (in bytes) of client completed quests bit map
 #define QUESTS_COMPLETED_BITS_SIZE 2048
 
 enum QuestSlotOffsets
@@ -674,16 +666,14 @@ class WorldSession;
 
 enum PlayerSlots
 {
-    // first slot for item stored (in any way in player m_items data)
     PLAYER_SLOT_START = 0,
-    // last+1 slot for item stored (in any way in player m_items data)
     PLAYER_SLOT_END = 86,
     PLAYER_SLOTS_COUNT = (PLAYER_SLOT_END - PLAYER_SLOT_START)
 };
 
 #define INVENTORY_SLOT_BAG_0    255
 
-enum EquipmentSlots                                         // 19 slots
+enum EquipmentSlots
 {
     EQUIPMENT_SLOT_START = 0,
     EQUIPMENT_SLOT_HEAD = 0,
@@ -702,4 +692,875 @@ enum EquipmentSlots                                         // 19 slots
     EQUIPMENT_SLOT_TRINKET2 = 13,
     EQUIPMENT_SLOT_BACK = 14,
     EQUIPMENT_SLOT_MAINHAND = 15,
-    EQU
+    EQUIPMENT_SLOT_OFFHAND = 16,
+    EQUIPMENT_SLOT_RANGED = 17,
+    EQUIPMENT_SLOT_TABARD = 18,
+    EQUIPMENT_SLOT_END = 19
+};
+
+enum InventorySlots
+{
+    INVENTORY_SLOT_BAG_START = 19,
+    INVENTORY_SLOT_BAG_END = 23,
+
+    INVENTORY_SLOT_ITEM_START = 23,
+    INVENTORY_SLOT_ITEM_END = 47,
+
+    INVENTORY_SLOT_BAG_00 = 255,
+
+    BANK_SLOT_ITEM_START = 47,
+    BANK_SLOT_ITEM_END = 75,
+
+    BANK_SLOT_BAG_START = 75,
+    BANK_SLOT_BAG_END = 82,
+
+    BUYBACK_SLOT_START = 82,
+    BUYBACK_SLOT_END = 94
+};
+
+enum BankSlots
+{
+    BANK_SLOT_BAG_START = 19,
+    BANK_SLOT_BAG_END = 23,
+
+    BANK_SLOT_ITEM_START = 23,
+    BANK_SLOT_ITEM_END = 51,
+
+    BANK_SLOT_BAG_00 = 255,
+
+    BANK_SLOT_ITEM_START_2 = 51,
+    BANK_SLOT_ITEM_END_2 = 75,
+
+    BANK_SLOT_BAG_START_2 = 75,
+    BANK_SLOT_BAG_END_2 = 82,
+};
+
+#define MAX_GUILD_BANK_TAB          6
+#define MAX_GUILD_BANK_SLOTS        98
+
+enum EquipmentSetUpdateState
+{
+    EQUIPMENT_SET_UNCHANGED = 0,
+    EQUIPMENT_SET_CHANGED = 1,
+    EQUIPMENT_SET_NEW = 2,
+    EQUIPMENT_SET_DELETED = 3,
+};
+
+struct EquipmentSet
+{
+    EquipmentSet() : Guid(0), IgnoreMask(0), State(EQUIPMENT_SET_NEW)
+    {
+        for (uint8 i = 0; i < EQUIPMENT_SLOT_END; i++)
+            Items[i] = 0;
+    }
+
+    uint64 Guid;
+    std::string Name;
+    std::string IconName;
+    uint32 IgnoreMask;
+    uint32 State;
+    uint32 Items[EQUIPMENT_SLOT_END];
+};
+
+typedef std::map<uint8, EquipmentSet> EquipmentSets;
+
+enum PlayerLoginFlag
+{
+    PLAYER_LOGIN_FIRST = 0x1,
+    PLAYER_LOGIN_RESET_SPELLS = 0x2,
+    PLAYER_LOGIN_RESET_TALENTS = 0x4,
+    PLAYER_LOGIN_COMPLETE = 0x8,
+    PLAYER_LOGIN_ALL = PLAYER_LOGIN_FIRST | PLAYER_LOGIN_RESET_SPELLS | PLAYER_LOGIN_RESET_TALENTS | PLAYER_LOGIN_COMPLETE
+};
+
+enum LogoutCancelReason
+{
+    LOGOUT_CANCEL_NO_REASON = 0,
+    LOGOUT_CANCEL_COMBAT = 1,
+    LOGOUT_CANCEL_DEAD = 2,
+    LOGOUT_CANCEL_IN_COMBAT = 3,
+    LOGOUT_CANCEL_IN_FLIGHT = 4,
+    LOGOUT_CANCEL_UNDERWATER = 5,
+    LOGOUT_CANCEL_IN_VEHICLE = 6,
+    LOGOUT_CANCEL_IN_VEHICLE2 = 7,
+    LOGOUT_CANCEL_IN_VEHICLE3 = 8,
+    LOGOUT_CANCEL_IN_VEHICLE4 = 9,
+    LOGOUT_CANCEL_IN_VEHICLE5 = 10,
+    LOGOUT_CANCEL_IN_VEHICLE6 = 11,
+    LOGOUT_CANCEL_IN_VEHICLE7 = 12,
+    LOGOUT_CANCEL_UNDERWATER2 = 13,
+    LOGOUT_CANCEL_UNDERWATER3 = 14,
+    LOGOUT_CANCEL_UNDERWATER4 = 15,
+    LOGOUT_CANCEL_UNDERWATER5 = 16,
+    LOGOUT_CANCEL_UNDERWATER6 = 17,
+    LOGOUT_CANCEL_IN_BATTLEGROUND = 18,
+    LOGOUT_CANCEL_UNK_19 = 19,
+    LOGOUT_CANCEL_IN_ARENA = 20,
+    LOGOUT_CANCEL_IN_ARENA2 = 21,
+    LOGOUT_CANCEL_IN_ARENA3 = 22,
+    LOGOUT_CANCEL_IN_ARENA4 = 23,
+    LOGOUT_CANCEL_IN_ARENA5 = 24,
+    LOGOUT_CANCEL_IN_DUEL = 25
+};
+
+enum RestType
+{
+    REST_TYPE_NO = 0,
+    REST_TYPE_IN_TAVERN = 1,
+    REST_TYPE_IN_CITY = 2
+};
+
+// 7.3.0.24461 (1060361)
+enum PlayedTimeIndex
+{
+    PLAYED_TIME_TOTAL = 0,
+    PLAYED_TIME_LEVEL = 1,
+    PLAYED_TIME_SESSION = 2,
+
+    PLAYED_TIME_MAX
+};
+
+// 7.3.0.24461 (1060361)
+enum PlayedTimePrint
+{
+    PLAYED_TIME_PRINT_TOTAL = 0,
+    PLAYED_TIME_PRINT_LEVEL = 1,
+
+    PLAYED_TIME_PRINT_MAX
+};
+
+enum PlayerRestState
+{
+    REST_STATE_RESTED = 0x01,
+    REST_STATE_NORMAL = 0x02,
+    REST_STATE_RAF_LINKED = 0x04
+};
+
+// structure to store social status
+struct FriendInfo
+{
+    FriendInfo() : Status(FRIEND_STATUS_OFFLINE), Note(), Name(), Area(0), Level(0), Class(0)
+    { }
+    FriendInfo(uint8 status, uint32 area, uint32 level, uint32 _class)
+        : Status(status), Note(), Name(), Area(area), Level(level), Class(_class)
+    { }
+
+    uint8 Status;
+    std::string Note;
+    std::string Name;
+    uint32 Area;
+    uint32 Level;
+    uint32 Class;
+};
+
+// KOS status for players
+struct KOSInfo
+{
+    KOSInfo() : KOS(false), KOSReason(), DateToOut(), /*KOSMultiKilledCount(0),*/ Skill(0)
+    { }
+    KOSInfo(uint32 skill) : KOS(true), KOSReason(), DateToOut(), /*KOSMultiKilledCount(0),*/ Skill(skill)
+    { }
+
+    bool KOS;
+    std::string KOSReason;
+    std::string DateToOut;
+    // uint16 KOSMultiKilledCount;
+    uint16 Skill;
+};
+
+enum IgnoreStatus
+{
+    IGNORE_STATUS_OFFLINE = 0,
+    IGNORE_STATUS_ONLINE = 1,
+};
+
+struct IgnoreInfo
+{
+    IgnoreInfo() : GUID(0), Flags(IGNORE_STATUS_OFFLINE), Note()
+    { }
+
+    uint64 GUID;
+    uint8 Flags;
+    std::string Note;
+};
+
+typedef std::set<uint64> IgnoreListContainer;
+
+// Player for caster information
+struct SpellModOwnerInfo
+{
+    SpellModOwnerInfo() : GUID(0), Modifiers(), Locked(false)
+    { }
+
+    uint64 GUID;
+    SpellModList Modifiers;
+    bool Locked;
+};
+
+typedef std::unordered_map<uint64, SpellModOwnerInfo> SpellModOwnerList;
+
+typedef std::map<uint64, uint64> EquipmentSetInfoMap;
+typedef std::map<uint64, uint64> WardrobeSetInfoMap;
+typedef std::unordered_set<uint32> InstanceIdsList;
+typedef std::unordered_set<uint32> QuestIdsList;
+typedef std::list<Item*> ItemSetItems;
+
+enum TeleportToOptions
+{
+    TELE_TO_GM_MODE = 0x01,
+    TELE_TO_NOT_LEAVE_TRANSPORT = 0x02,
+    TELE_TO_NOT_LEAVE_COMBAT = 0x04,
+    TELE_TO_NOT_UNSUMMON_PET = 0x08,
+    TELE_TO_SPELL = 0x10,
+};
+
+enum Team
+{
+    HORDE = 67,
+    ALLIANCE = 469,
+    PANDAREN_NEUTRAL = 1249,
+};
+
+enum Dracthyr
+{
+    DRACTHYR_ALLIANCE = ALLIANCE,
+    DRACTHYR_HORDE = HORDE
+};
+
+enum PlayerDelayedOperations
+{
+    DELAYED_RESURRECT_PLAYER = 0x01,
+    DELAYED_SAVE_PLAYER = 0x02,
+    DELAYED_SPELL_CAST_DESERTER = 0x04,
+    DELAYED_SPELL_CAST_DELAYED = 0x08,
+    DELAYED_END = 0x10
+};
+
+enum PlayerDelayedOperations2
+{
+    DELAYED2_NONE = 0x0,
+    DELAYED2_RESURRECT_PLAYER = 0x01,
+};
+
+typedef std::map<uint32, time_t> OnlineTimeMap;
+typedef std::map<uint32, uint32> ZonesItemCountMap;
+typedef std::map<uint32, uint32> WorldQuestMap;
+typedef std::map<uint32, uint32> WeeklyQuestMap;
+
+typedef std::unordered_map<uint8, std::map<uint32, uint32> > BloodBoundItemList;
+
+typedef std::set<uint64> AFKDataList;
+
+typedef std::unordered_map<uint32, uint32> ItemLevelUpgradeDataMap;
+
+typedef std::unordered_map<uint32, time_t> MountCooldownMap;
+
+typedef std::unordered_map<uint8, uint8> LevelUpAbilityMap;
+
+typedef std::map<uint64, std::list<uint32> > DelayedSpellList;
+
+typedef std::unordered_map<uint32, uint32> TutorialDataMap;
+
+typedef std::set<uint32> PhaseIdSet;
+
+typedef std::set<uint32> PhaseSpellIdSet;
+
+typedef std::set<uint32> PhaseAuraIdSet;
+
+typedef std::vector<uint8> PhaseInfo;
+
+enum class PlayerDelayedPacket : uint8
+{
+    ClearGroup = 0,
+    UpdateComboPoints = 1,
+    SetCurrency = 2,
+    SendPetSlotsInfo = 3,
+    SendPetList = 4,
+    SendVoidStorageUnlock = 5,
+    SendVoidStorageSlotsUpdate = 6,
+    ReCheckZone = 7
+};
+
+enum ResurrectionState
+{
+    RESURRECTION_STATE_NONE = 0,
+    RESURRECTION_STATE_SPELL = 1,
+    RESURRECTION_STATE_BONUS = 2,
+};
+
+enum SplineFlags
+{
+    SPLINEFLAG_PATH = 0x01,
+    SPLINEFLAG_FLYING = 0x02,
+    SPLINEFLAG_FALLING = 0x04,
+};
+
+enum TeleportLocation
+{
+    TELEPORT_LOCATION_HOMEBIND = 0,
+    TELEPORT_LOCATION_BATTLEGROUND = 1,
+    TELEPORT_LOCATION_SPELL = 2,
+};
+
+enum TaximaskNodeFlags
+{
+    TAXI_FLAG_NONEXISTENT = 0x00,
+    TAXI_FLAG_EXISTS = 0x01,
+    TAXI_FLAG_LEARNED = 0x02,
+    TAXI_FLAG_UNK = 0x04,
+};
+
+typedef std::vector<uint32> TaxiMask;
+
+typedef std::map<uint32, uint32> SpellsRewSpellMap;
+
+typedef std::map<uint32, uint32> SpellCooldownOpts;
+
+typedef std::unordered_map<uint32, uint64> lfg_disable_type_lost;
+
+typedef std::vector<std::pair<uint64, uint32> > PetSummonsLastSlot;
+
+typedef std::vector<std::pair<uint32, uint32> > DifficultyResetTime;
+
+typedef std::vector<std::pair<uint32, std::pair<uint32, uint32> > > BonusLoot;
+
+typedef std::vector<std::pair<uint32, std::pair<uint64, uint32> > > BonusLootData;
+
+typedef std::map<uint8, int32> SpecializationSpellsMap;
+
+typedef std::set<uint32> PlayerTimeBonusLoots;
+
+typedef std::set<uint32> PlayerTimeFateLoots;
+
+enum CharDeleteMethod
+{
+    CHAR_DELETE_REMOVE = 0,
+    CHAR_DELETE_UNLINK = 1
+};
+
+struct PlayerInfo
+{
+    PlayerInfo() : levelInfo(NULL) { }
+    PlayerInfo(PlayerInfo const& x);
+    PlayerInfo& operator=(PlayerInfo const& x);
+
+    ~PlayerInfo();
+
+    uint32 mapId;
+    uint32 areaId;
+    float positionX;
+    float positionY;
+    float positionZ;
+    float orientation;
+
+    uint16 displayId_m;
+    uint16 displayId_f;
+
+    std::list<uint32> itemId;
+
+    std::list<uint32> itemAmount;
+
+    std::list<uint32> itemDisplayId;
+
+    std::list<int32> itemInvType;
+
+    std::list<int32> itemSlot;
+
+    uint32 race;
+    uint32 class_;
+
+    uint8 skin;
+    uint8 face;
+    uint8 hairStyle;
+    uint8 hairColor;
+    uint8 facialHair;
+
+    uint8 outfitId;
+
+    uint8 gender;
+
+    uint32 level;
+
+    PlayerLevelInfo* levelInfo;
+};
+
+struct PvPScalingData
+{
+    PvPScalingData() : specId(0), fullIlvl(0), pvpIlvl(0), scalingIlvl(0), scalingType(0) { }
+
+    int32 specId;
+    uint32 fullIlvl;
+    uint32 pvpIlvl;
+    uint32 scalingIlvl;
+    uint8 scalingType;
+};
+
+struct PvPScalingData2
+{
+    PvPScalingData2() : specId(0), itemId(0), fullIlvl(0), pvpIlvl(0), scalingIlvl(0), scalingType(0), scalingIlvl2(0), scalingType2(0) { }
+
+    int32 specId;
+    uint32 itemId;
+    uint32 fullIlvl;
+    uint32 pvpIlvl;
+    uint32 scalingIlvl;
+    uint8 scalingType;
+    uint32 scalingIlvl2;
+    uint8 scalingType2;
+};
+
+enum PlayerVisualEnviroment
+{
+    PLAYER_VISUAL_ENVIR_FRIGID = 0,
+    PLAYER_VISUAL_ENVIR_HEATED = 1,
+};
+
+enum PlayerQuestStatus
+{
+    PLAYER_QUEST_STATUS_NONE = 0,
+    PLAYER_QUEST_STATUS_COMPLETE = 1,
+};
+
+enum PlayerQuestProgress
+{
+    PLAYER_QUEST_PROGRESS_NEW = 0,
+    PLAYER_QUEST_PROGRESS_UPDATE = 1,
+};
+
+typedef std::map<uint32, uint32> PlayerQuestStatusMap;
+typedef std::map<uint32, PlayerQuestProgressData> PlayerQuestProgressDataMap;
+typedef std::unordered_map<uint32, uint32> CollectionSkillList;
+typedef std::map<uint8, std::pair<uint32, uint32> > CharacterPerks;
+typedef std::unordered_map<uint32, AzeriteItem> AzeriteItemMap;
+typedef std::unordered_map<uint32, AzeriteItemMilestones> AzeriteItemMilestonesMap;
+typedef std::unordered_map<uint32, uint32> AzeriteItemLevelPowerMap;
+typedef std::unordered_set<uint64> PvpScalingItemSet;
+typedef std::map<uint32, uint32> QuestDelayTimerList;
+typedef std::map<uint32, uint32> QuestBudgetList;
+typedef std::map<uint32, std::pair<uint32, uint32> > QuestPayoutValueMap;
+typedef std::map<uint32, PlayerLoadoutItemData> PlayerLoadoutItemDataMap;
+typedef std::map<uint32, AurasByType> AurasByType;
+
+enum class PlayerReputationState : uint8
+{
+    Changed        = 0,
+    New            = 1,
+    Unchanged      = 2,
+    Deleted        = 3
+};
+
+struct FactionEntryState
+{
+    FactionEntryState() : Standing(0), Flags(0) { }
+
+    int32 Standing;
+    uint8 Flags;
+};
+
+typedef std::array<FactionEntryState, MAX_REPUTATION> FactionState;
+
+typedef std::unordered_map<uint32, FactionState> ForcedReactions;
+typedef std::unordered_map<uint32, ReputationRank> ForcedRanks;
+
+typedef std::map<uint32, uint32> SpellCooldownMap;
+typedef std::map<uint32, SpellCooldownMap> SpellChargesMap;
+
+typedef std::unordered_map<uint32, PlayerQuestData> PlayerQuestDataMap;
+typedef std::map<uint32, PlayerQuestBossData> PlayerQuestBossDataMap;
+typedef std::unordered_map<uint32, ArenaRewardData> ArenaRewardDataMap;
+typedef std::map<uint32, std::pair<int32, time_t> > PlayerExperienceBonusMap;
+typedef std::map<uint32, ObjectGuid> SummonMap;
+typedef std::map<uint32, uint32> PlayerRewardCooldownMap;
+typedef std::map<uint64, uint64> PlayerLootCooldownMap;
+typedef std::map<uint64, uint64> PlayerLootBonusMap;
+
+typedef std::unordered_map<uint64, WorldQuestScenarioData> WorldQuestScenarioMap;
+
+typedef std::unordered_map<uint8, WorldQuestScenarioData> WorldQuestScenarioData2Map;
+
+typedef std::unordered_set<ObjectGuid> ResurrectedByGuidSet;
+
+typedef std::unordered_map<ObjectGuid, std::unordered_set<ObjectGuid>> ItemsLootedAtGuidMap;
+
+typedef std::map<uint32, uint32> BonusRollExtraChanceMap;
+typedef std::unordered_map<ObjectGuid, std::unordered_map<uint8, uint32>> SavedQuestObjectiveMap;
+typedef std::unordered_map<uint64, std::unordered_map<uint8, uint8>> MissionDataMap;
+
+typedef std::map<uint32, uint64> ResetTalents;
+typedef std::map<uint32, uint64> SpellForReset;
+
+typedef std::vector<int32> ZoneQuests;
+
+typedef std::vector<std::pair<uint8, std::vector<int32>>> EmoteUp;
+
+typedef std::vector<uint32> TutorialQuest;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> UnitFlags;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> SkillStep;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> SkillRank;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> SkillArena;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> SkillDungeon;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> CurrencyMetadata;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerTradeSkill;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerSpell;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerTalents;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerSpellId;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerU128;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerString;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerFly;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerTotem;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerRespawnLocation;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerCooldown;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerPvp;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerStatus;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerBytes;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerAff;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerRepo;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerRest;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerX;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerD;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerA;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerExp;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerY;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerZ;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerO;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerMap;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArea;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerLevel;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerGender;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerRace;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerClass;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerSkin;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerFace;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerHair;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerHairColor;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerFacialHair;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerOutfit;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerDisplayid;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerDisplayf;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerItemId;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerItemCount;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerItemDisplayid;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerItemInvType;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerItemSlot;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerCharDel;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerPetSlots;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerPetList;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerCorpse;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArenaReward;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArenaWeek;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArenaSeason;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2New;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3New;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5New;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1New;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2Lost;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3Lost;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5Lost;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1Lost;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2Calc;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3Calc;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5Calc;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1Calc;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2Infl;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3Infl;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5Infl;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1Infl;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2Bonus;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3Bonus;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5Bonus;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1Bonus;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2Reward;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3Reward;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5Reward;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1Reward;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2WeekReward;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3WeekReward;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5WeekReward;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1WeekReward;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2SeasonReward;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3SeasonReward;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5SeasonReward;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1SeasonReward;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2TotalReward;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3TotalReward;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5TotalReward;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1TotalReward;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2TotalEarned;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3TotalEarned;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5TotalEarned;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1TotalEarned;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2TotalCap;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3TotalCap;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5TotalCap;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1TotalCap;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2TotalCurrency;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3TotalCurrency;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5TotalCurrency;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1TotalCurrency;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2Tournament;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3Tournament;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5Tournament;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1Tournament;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2Leaderboard;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3Leaderboard;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5Leaderboard;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1Leaderboard;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2Stats;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3Stats;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5Stats;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1Stats;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2Awards;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3Awards;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5Awards;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1Awards;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2Wins;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3Wins;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5Wins;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1Wins;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2Losses;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3Losses;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5Losses;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1Losses;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2Matchmaking;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3Matchmaking;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5Matchmaking;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1Matchmaking;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2Personal;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3Personal;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5Personal;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1Personal;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2Rating;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3Rating;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5Rating;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1Rating;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2MMR;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3MMR;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5MMR;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1MMR;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2Mmr;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3Mmr;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5Mmr;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1Mmr;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2MmrWeek;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3MmrWeek;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5MmrWeek;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1MmrWeek;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2MmrSeason;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3MmrSeason;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5MmrSeason;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1MmrSeason;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2MmrTotal;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3MmrTotal;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5MmrTotal;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1MmrTotal;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2Bonuses;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3Bonuses;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5Bonuses;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1Bonuses;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2Payout;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3Payout;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5Payout;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1Payout;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2Auto;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3Auto;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5Auto;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1Auto;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2Decay;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3Decay;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5Decay;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1Decay;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2Updated;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena3v3Updated;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena5v5Updated;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena1v1Updated;
+
+typedef std::vector<std::pair<uint32, std::vector<int32>>> PlayerArena2v2...
