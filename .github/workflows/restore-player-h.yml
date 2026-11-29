@@ -1,0 +1,73 @@
+name: Restore Player.h exact local blob
+
+on:
+  push:
+    branches:
+      - cursor/gameplay-fixes-6d5e
+    paths:
+      - 'tmp/player_h_gz_b64/chunk*.b64'
+      - '.github/workflows/restore-player-h.yml'
+
+jobs:
+  restore:
+    if: ${{ !contains(github.event.head_commit.message, 'Core/Player: restore Player.h exact local blob') }}
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Reconstruct and verify Player.h
+        run: |
+          python3 - <<'PY'
+          import base64, gzip, glob, hashlib
+          from pathlib import Path
+
+          chunk_paths = sorted(glob.glob('tmp/player_h_gz_b64/chunk*.b64'))
+          if not chunk_paths:
+            raise SystemExit('No tmp/player_h_gz_b64/chunk*.b64 files found')
+
+          b64 = ''
+          for p in chunk_paths:
+            b64 += Path(p).read_text(encoding='utf-8')
+          b64 = b64.replace('\n', '').replace('\r', '')
+
+          gz_bytes = base64.b64decode(b64)
+          data = gzip.decompress(gz_bytes)
+
+          out_path = Path('src/server/game/Entities/Player/Player.h')
+          out_path.parent.mkdir(parents=True, exist_ok=True)
+          out_path.write_bytes(data)
+
+          size = len(data)
+          sha1 = hashlib.sha1((b'blob %d\0' % size) + data).hexdigest()
+          print('player_h_size', size)
+          print('player_h_blob_sha', sha1)
+
+          expected_size = 138487
+          expected_sha = '7721d5e2cabe0af1096dd3465282bcb5e48d62d4'
+          if size != expected_size or sha1 != expected_sha:
+            raise SystemExit(f'Verification failed: size={size} sha={sha1}')
+          PY
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          rm -rf tmp/player_h_gz_b64 tmp/player_h_b64_1500 || true
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+
+          git commit -m "Core/Player: restore Player.h exact local blob"
+          git push origin HEAD:cursor/gameplay-fixes-6d5e
