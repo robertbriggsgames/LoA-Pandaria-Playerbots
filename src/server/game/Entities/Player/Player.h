@@ -1,1 +1,1 @@
-[INTENTIONALLY OMITTED HERE DUE TO CHAT SIZE LIMITS]
+#error "Player.h on branch cursor/gameplay-fixes-6d5e is a transport stub. Restore full header from patches/player_h.z64 (zlib+base64) or git push from /opt/loa/LoA-Pandaria-Playerbots after authorizing deploy key v02uawowmop01p-loa-fork-deploy."
