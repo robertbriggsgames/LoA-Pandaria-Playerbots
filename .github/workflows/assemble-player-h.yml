@@ -1,0 +1,56 @@
+name: Assemble Player.h
+
+on:
+  push:
+    branches:
+      - cursor/gameplay-fixes-6d5e
+    paths:
+      - 'patches/player_h_chunks/*.b64'
+      - '.github/workflows/assemble-player-h.yml'
+
+jobs:
+  assemble:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: cursor/gameplay-fixes-6d5e
+          fetch-depth: 0
+
+      - name: Assemble Player.h from chunks
+        run: |
+          python3 <<'PY'
+          import base64
+          import hashlib
+          import pathlib
+
+          root = pathlib.Path('.')
+          chunk_dir = root / 'patches' / 'player_h_chunks'
+          out = root / 'src' / 'server' / 'game' / 'Entities' / 'Player' / 'Player.h'
+
+          data = b''
+          for i in range(7):
+              s = (chunk_dir / f'chunk{i:02d}.b64').read_text().strip()
+              data += base64.b64decode(s)
+
+          h = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+          assert len(data) == 138487, (len(data), h)
+          assert h == '7721d5e2cabe0af1096dd3465282bcb5e48d62d4', h
+
+          out.parent.mkdir(parents=True, exist_ok=True)
+          out.write_bytes(data)
+          print('Wrote', out, len(data), h)
+          PY
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/server/game/Entities/Player/Player.h
+          git commit -m "Core/Player: declare RegenerateHealth" || exit 0
+          git push
