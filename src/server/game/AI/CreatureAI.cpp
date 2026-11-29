@@ -308,7 +308,8 @@ void CreatureAI::EnterEvadeMode(EvadeReason why)
     if (!_EnterEvadeMode(why))
         return;
 
-    TC_LOG_DEBUG("entities.unit", "Creature %u enters evade mode.", me->GetEntry());
+    TC_LOG_INFO("entities.unit", "Creature %u enters evade mode (reason %u) at map %u (%.1f, %.1f, %.1f).",
+        me->GetEntry(), uint32(why), me->GetMapId(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ());
 
     if (!me->GetVehicle()) // otherwise me will be in evade mode forever
     {
