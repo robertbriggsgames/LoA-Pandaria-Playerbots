@@ -1,0 +1,39 @@
+name: Apply guild member persist patch
+on:
+  workflow_dispatch:
+  push:
+    branches: [cursor/guild-member-persist-b6d5]
+    paths:
+      - patches/guild-member-persist.patch
+      - .github/workflows/apply-guild-member-persist-patch.yml
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cursor/guild-member-persist-b6d5
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Apply patch if needed
+        run: |
+          if git apply --check patches/guild-member-persist.patch 2>/dev/null; then
+            git apply patches/guild-member-persist.patch
+          elif grep -q 'Persist membership first' src/server/game/Guilds/Guild.cpp; then
+            echo 'Patch already applied'
+            exit 0
+          else
+            git apply patches/guild-member-persist.patch
+          fi
+      - name: Commit if dirty
+        run: |
+          git config user.name "cursor-agent"
+          git config user.email "cursor-agent@users.noreply.github.com"
+          git add src/server/game/Guilds/Guild.cpp
+          if git diff --cached --quiet; then
+            echo 'No changes to commit'
+            exit 0
+          fi
+          git commit -m "Fix guild_member rollback when profession recipe save fails"
+          git push
