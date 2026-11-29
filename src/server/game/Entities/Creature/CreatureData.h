@@ -176,7 +176,7 @@ struct TC_GAME_API CreatureTemplate
     float   scale;
     uint32  rank;
     uint32  dmgschool;
-    float   dmg_multiplier;                                 // runtime-only (default 1.0, not loaded from DB); used by world events
+    float   dmg_multiplier;                                 // from creature_template.DamageModifier (default 1.0); also used by world events
     uint32  BaseAttackTime;
     uint32  RangeAttackTime;
     uint32  unit_class;                                     // enum Classes. Note only 4 classes are known for creatures.
