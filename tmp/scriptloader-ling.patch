@@ -1,0 +1,18 @@
+--- a/src/server/scripts/ScriptLoader/ScriptLoader.cpp
++++ b/src/server/scripts/ScriptLoader/ScriptLoader.cpp
+@@ -2162,6 +2162,7 @@
+ void AddSC_custom_items();
+ void AddSC_solocraft_system();
+ void AddSC_battle_pay_items();
++void AddSC_npc_reagent_bank();
+ 
+ void AddCustomScripts()
+ {
+@@ -2177,6 +2178,7 @@
+ //AddSC_boost_profession();
+ //AddSC_custom_items();
+ 	AddSC_solocraft_system();
++	AddSC_npc_reagent_bank();
+ 
+ #endif
+     AddSC_Anticheat();
