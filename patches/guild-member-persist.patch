@@ -1,0 +1,27 @@
+--- a/src/server/game/Guilds/Guild.cpp
++++ b/src/server/game/Guilds/Guild.cpp
+@@ -772,7 +772,8 @@
+     stmt->setUInt16(1, m_professions[0].Value);
+     stmt->setUInt16(2, m_professions[0].Rank);
+ 
+-    // the recipe flags are uint8: streamed as they are they end up as raw characters in the text column
++    // uint8 must be widened: ostream<<unsigned char prints a character, not a decimal,
++    // which produces invalid utf8mb4 and aborts the SQL under STRICT_TRANS_TABLES.
+     std::ostringstream ss;
+     for (auto&& it : m_professions[0].Recipes)
+         ss << uint32(it) << ' ';
+@@ -3315,10 +3316,13 @@
+         member->SetReputation(0);
+     }
+ 
++    // Persist membership first. Profession recipe blobs are best-effort so a
++    // failed profession UPDATE cannot roll back the guild_member INSERT (that
++    // left players guilded in memory until logout with no DB row).
+     CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
+     member->SaveToDB(trans);
+-    member->SaveProfessionsToDB(trans);
+     CharacterDatabase.CommitTransaction(trans);
++    member->SaveProfessionsToDB();
+ 
+     UpdateAccountsNumber();
+     UpdateGuildRecipes();
