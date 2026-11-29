@@ -158,14 +158,13 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
         if (owner->HasUnitState(UNIT_STATE_CHASE_MOVE) || !PositionOkay(owner, target, minRange, maxRange, angle))
         {
             Creature* const cOwner = owner->ToCreature();
-            // can we get to the target?
-            if (cOwner && !target->isInAccessiblePlaceFor(cOwner))
-            {
-                cOwner->SetCannotReachTarget(true);
-                cOwner->StopMoving();
-                _path = nullptr;
-                return true;
-            }
+            // PandaEMU's TargetedMovementGenerator never calls SetCannotReachTarget(true) on NOPATH /
+            // inaccessible — it keeps combat and either force-moves or stands. LoA's TC-style chase used
+            // to set the flag, and Creature::Update then EnterEvadeMode'd after 5s (ooc regen = HP snap).
+            // A melee-only guard still missed when server IsWithinMeleeRange was false (Z/mmap edge). Never
+            // arm the cannot-reach evade pipe from chase; clear the flag and keep fighting in place.
+            if (cOwner)
+                cOwner->SetCannotReachTarget(false);
 
             // figure out which way we want to move
             bool const moveToward = !owner->IsInDist(target, maxRange);
@@ -191,15 +190,11 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
             }
 
             bool success = _path->CalculatePath(x, y, z, owner->CanFly());
-            if (!success || (_path->GetPathType() & (PATHFIND_NOPATH /* | PATHFIND_INCOMPLETE*/)))
-            {
-                if (cOwner)
-                    cOwner->SetCannotReachTarget(true);
-                owner->StopMoving();
-                return true;
-            }
+            bool const noPath = !success || (_path->GetPathType() & (PATHFIND_NOPATH /* | PATHFIND_INCOMPLETE*/));
+            // Do not SetCannotReachTarget(true). On NOPATH, force-MoveTo like PandaEMU so the NPC
+            // closes into melee instead of standing forever and later SelectVictim-evading.
 
-            if (shortenPath)
+            if (shortenPath && !noPath)
                 _path->ShortenPathUntilDist(PositionToVector3(target), maxTarget);
 
             if (cOwner)
@@ -225,7 +220,10 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
             AddFlag(MOVEMENTGENERATOR_FLAG_INFORM_ENABLED);
 
             Movement::MoveSplineInit init(owner);
-            init.MovebyPath(_path->GetPath());
+            if (noPath)
+                init.MoveTo(x, y, z, false);
+            else
+                init.MovebyPath(_path->GetPath());
             init.SetWalk(walk);
             init.SetFacing(target);
             init.Launch();
