@@ -1,13 +1,14 @@
 name: apply-scriptloader-ling-patch
 on:
   workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened]
   push:
-    paths:
-      - '.github/workflows/apply-scriptloader-ling-patch.yml'
-      - 'tmp/scriptloader-ling.patch'
+    branches: [cursor/ling-reagent-bank-4bff]
 jobs:
   apply:
     runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: write
     steps:
@@ -18,12 +19,16 @@ jobs:
       - name: Apply patch and cleanup
         run: |
           set -euo pipefail
+          if [ ! -f tmp/scriptloader-ling.patch ]; then
+            echo "Patch already applied or missing; nothing to do"
+            exit 0
+          fi
           patch -p1 < tmp/scriptloader-ling.patch
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/server/scripts/ScriptLoader/ScriptLoader.cpp
-          git commit -m "Register npc_reagent_banker in ScriptLoader for Ling reagent bank"
-          git push origin HEAD:cursor/ling-reagent-bank-4bff
+          git commit -m "Register npc_reagent_banker in ScriptLoader for Ling reagent bank" || true
+          git push origin HEAD:cursor/ling-reagent-bank-4bff || true
           rm -f tmp/scriptloader-ling.patch .github/workflows/apply-scriptloader-ling-patch.yml
           git add -A
           if ! git diff --cached --quiet; then
